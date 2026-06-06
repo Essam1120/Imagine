@@ -47,13 +47,15 @@ namespace Imagine
                 options.EnableAnnotations();
             });
 
+            // Configure CORS
             builder.Services.AddCors(options =>
             {
-                options.AddDefaultPolicy(policy =>
+                options.AddPolicy("AllowAngularDev", policy =>
                 {
-                    policy.AllowAnyOrigin()
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyHeader()
                           .AllowAnyMethod()
-                          .AllowAnyHeader();
+                          .AllowCredentials();
                 });
             });
 
@@ -79,7 +81,12 @@ namespace Imagine
                 }
             });
 
-            app.UseCors();
+            // Enable CORS with the specified policy
+            app.UseCors("AllowAngularDev");
+
+            // Add error handling middleware
+            app.UseExceptionHandler("/error");
+            app.UseStatusCodePagesWithReExecute("/error/{0}");
 
             app.UseAuthentication();
             app.UseAuthorization();
